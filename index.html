@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Шлях Мага" />
+  <meta name="theme-color" content="#000000" />
+  <title>Шлях Мага — Трекер звички</title>
+  <style>
+    :root {
+      --bg-main: #000000;
+      --bg-card: #141416;
+      --bg-card-elevated: #1c1c1f;
+      --bg-input: #242428;
+      --text-primary: #f4f4f6;
+      --text-secondary: #9898a0;
+      --text-muted: #5e5e66;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.16);
+      --accent-glow: rgba(45, 212, 191, 0.35);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-top: max(18px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: 16px;
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .habit-title-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      text-align: left;
+      padding: 6px 10px;
+      margin-left: -10px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 72%;
+      transition: background 0.2s;
+    }
+
+    .habit-title-btn:active {
+      background: var(--bg-card-elevated);
+    }
+
+    .habit-title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .edit-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: var(--bg-card-elevated);
+    }
+
+    /* Compact Rank Widget */
+    .rank-widget {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rank-widget:active {
+      transform: scale(0.985);
+      background: var(--bg-card-elevated);
+    }
+
+    .rank-widget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rank-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .rank-name-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rank-label-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 600;
+    }
+
+    .rank-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .xp-pill {
+      background: var(--bg-card-elevated);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #14b8a6, var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rank-widget-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Action Card */
+    .today-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .today-date-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card-elevated);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .main-action-btn {
+      width: 100%;
+      height: 76px;
+      border-radius: 24px;
+      border: none;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.22s ease;
+    }
+
+    .main-action-btn.ready {
+      background: var(--accent);
+      color: #032622;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .main-action-btn.ready:active {
+      transform: scale(0.97);
+    }
+
+    .main-action-btn.done {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      cursor: default;
+    }
+
+    .status-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Penalty Banner */
+    .penalty-notice {
+      background: var(--danger-soft);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      color: var(--danger);
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    /* Segmented Tabs for Grids */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 6px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+    }
+
+    /* Grids Container */
+    .grid-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .grid-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-arrow-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-arrow-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Month Grid */
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .month-cells {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: var(--bg-card-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      position: relative;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+    }
+
+    .day-cell.completed {
+      background: var(--accent);
+      color: #032622;
+      font-weight: 700;
+    }
+
+    .day-cell.today-ring {
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .day-cell.completed.today-ring {
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* 365 & Year Heatmaps */
+    .micro-grid {
+      display: grid;
+      grid-template-columns: repeat(19, 1fr);
+      gap: 4px;
+    }
+
+    .micro-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--bg-card-elevated);
+    }
+
+    .micro-cell.completed {
+      background: var(--accent);
+    }
+
+    .micro-cell.today-mark {
+      box-shadow: inset 0 0 0 1.5px #ffffff;
+    }
+
+    .micro-cell.archmage-target {
+      background: var(--gold-soft);
+      box-shadow: inset 0 0 0 1.5px var(--gold);
+    }
+
+    .micro-cell.archmage-target.completed {
+      background: var(--accent);
+      box-shadow: inset 0 0 0 1.5px var(--gold);
+    }
+
+    .grid-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding-top: 2px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Bottom Reset Button */
+    .reset-zone {
+      margin-top: 6px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .reset-trigger-btn {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      border-radius: 16px;
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .reset-trigger-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Modals & Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.center-modal {
+      align-items: center;
+    }
+
+    .sheet-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 84vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      padding-bottom: 6px;
+      z-index: 2;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      border: none;
+      background: var(--bg-card-elevated);
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Ranks List inside Sheet */
+    .ranks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rank-item-card {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-item-card.current-rank {
+      border-color: var(--accent);
+      background: rgba(45, 212, 191, 0.08);
+    }
+
+    .rank-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rank-item-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-item-range {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .rank-item-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Form Controls */
+    .text-input, .textarea-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      user-select: text;
+    }
+
+    .textarea-input {
+      min-height: 84px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      resize: none;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-pill-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .action-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-pill-btn.primary {
+      background: var(--accent);
+      color: #032622;
+    }
+
+    .action-pill-btn.danger {
+      background: var(--danger);
+      color: #1f0505;
+    }
+
+    .action-pill-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .debug-inspector {
+      background: var(--bg-main);
+      border-radius: 16px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      top: max(20px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <div class="top-bar">
+      <button id="habitTitleBtn" class="habit-title-btn" title="Змінити назву">
+        <span id="habitTitleText" class="habit-title-text">Щоденна практика</span>
+        <span class="edit-hint">✎</span>
+      </button>
+      <div class="top-actions">
+        <button id="openBackupBtn" class="icon-btn" title="Резервна копія">💾</button>
+        <button id="openDebugBtn" class="icon-btn" title="Debug-панель">🛠</button>
+      </div>
+    </div>
+
+    <!-- Penalty Alert -->
+    <div id="penaltyNotice" class="penalty-notice"></div>
+
+    <!-- Compact Current Rank Widget -->
+    <div id="rankWidget" class="rank-widget">
+      <div class="rank-widget-top">
+        <div class="rank-badge">
+          <div id="currentRankIcon" class="rank-icon">✦</div>
+          <div class="rank-name-wrap">
+            <span class="rank-label-sub">Поточне звання</span>
+            <span id="currentRankName" class="rank-name">Новачок</span>
+          </div>
+        </div>
+        <div id="currentXpPill" class="xp-pill">0 XP</div>
+      </div>
+      <div class="progress-track">
+        <div id="nextRankProgressFill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <div class="rank-widget-footer">
+        <span id="nextRankHint">До Послушника: 7 днів</span>
+        <span>Усі звання ›</span>
+      </div>
+    </div>
+
+    <!-- Today Action Card -->
+    <div class="today-card">
+      <div id="todayDateBadge" class="today-date-label">Сьогодні</div>
+      <button id="mainActionBtn" class="main-action-btn ready">Виконати сьогодні</button>
+      <div id="actionStatusHint" class="status-hint">Натисни, щоб зарахувати сьогоднішній день (+1 XP)</div>
+    </div>
+
+    <!-- Segmented Tabs -->
+    <div class="segmented-control">
+      <button class="seg-btn active" data-tab="month">Місяць</button>
+      <button class="seg-btn" data-tab="path365">Шлях 365</button>
+      <button class="seg-btn" data-tab="year">Рік</button>
+    </div>
+
+    <!-- Dynamic Grid Container -->
+    <div class="grid-card">
+      <div class="grid-header">
+        <span id="gridTitle" class="grid-title">Грудень 2026</span>
+        <div class="nav-arrows">
+          <button id="gridPrevBtn" class="nav-arrow-btn">‹</button>
+          <button id="gridNextBtn" class="nav-arrow-btn">›</button>
+        </div>
+      </div>
+      <div id="gridBody"></div>
+    </div>
+
+    <!-- Reset Progress Trigger -->
+    <div class="reset-zone">
+      <button id="openResetBtn" class="reset-trigger-btn">Скинути прогрес</button>
+    </div>
+  </div>
+
+  <!-- Modal: Ranks Path -->
+  <div id="ranksModal" class="modal-backdrop">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">Шлях звань (8 рівнів)</span>
+        <button class="close-btn" data-close="ranksModal">✕</button>
+      </div>
+      <div id="ranksListContainer" class="ranks-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Habit Name -->
+  <div id="editNameModal" class="modal-backdrop center-modal">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">Назва звички</span>
+        <button class="close-btn" data-close="editNameModal">✕</button>
+      </div>
+      <input id="habitNameInput" type="text" class="text-input" maxlength="40" placeholder="Введи назву звички..." />
+      <div class="btn-row">
+        <button class="action-pill-btn" data-close="editNameModal">Скасувати</button>
+        <button id="saveHabitNameBtn" class="action-pill-btn primary">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup & Transfer -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">Резервна копія та перенесення</span>
+        <button class="close-btn" data-close="backupModal">✕</button>
+      </div>
+      <p style="margin:0; font-size:13px; color:var(--text-secondary); line-height:1.4;">
+        Скопіюй код нижче, щоб зберегти прогрес або перенести його на інший iPhone.
+      </p>
+      <textarea id="exportCodeArea" class="textarea-input" readonly></textarea>
+      <button id="copyExportBtn" class="action-pill-btn primary">Скопіювати код прогресу</button>
+      <hr style="border:none; border-top:1px solid var(--border-subtle); margin:4px 0;" />
+      <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+        Відновити прогрес із коду:
+      </p>
+      <textarea id="importCodeArea" class="textarea-input" placeholder="Встав сюди збережений код..."></textarea>
+      <button id="applyImportBtn" class="action-pill-btn">Імпортувати та відновити</button>
+    </div>
+  </div>
+
+  <!-- Modal: Double-Confirm Reset -->
+  <div id="resetModal" class="modal-backdrop center-modal">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span id="resetModalTitle" class="sheet-title">Скинути прогрес?</span>
+        <button class="close-btn" data-close="resetModal">✕</button>
+      </div>
+      <p id="resetModalDesc" style="margin:0; font-size:14px; color:var(--text-secondary); line-height:1.45;">
+        Ви впевнені, що хочете повністю обнулити досвід, звання та всю історію виконаних днів?
+      </p>
+      <div id="resetStep1Btns" class="btn-row">
+        <button class="action-pill-btn" data-close="resetModal">Скасувати</button>
+        <button id="resetStep1NextBtn" class="action-pill-btn danger">Так, продовжити</button>
+      </div>
+      <div id="resetStep2Btns" class="btn-row" style="display:none;">
+        <button class="action-pill-btn" data-close="resetModal">Залишити дані</button>
+        <button id="resetFinalConfirmBtn" class="action-pill-btn danger" disabled>Зачекайте (2 с)...</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Debug Panel -->
+  <div id="debugModal" class="modal-backdrop">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">🛠 Debug-панель тестування</span>
+        <button class="close-btn" data-close="debugModal">✕</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-secondary);">Симуляція безперервних днів вперед:</div>
+      <div class="btn-row">
+        <button class="action-pill-btn primary" onclick="debugAddDays(1)">+1 день</button>
+        <button class="action-pill-btn primary" onclick="debugAddDays(7)">+7 днів</button>
+        <button class="action-pill-btn primary" onclick="debugAddDays(30)">+30 днів</button>
+        <button class="action-pill-btn primary" onclick="debugAddDays(100)">+100 днів</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-secondary);">Перевірка штрафів та опівночі:</div>
+      <div class="btn-row">
+        <button class="action-pill-btn danger" onclick="debugSimulateMiss()">Пропустити 1 день (-50%)</button>
+        <button class="action-pill-btn" onclick="debugUnlockToday()">Новий день (розблок)</button>
+      </div>
+      <div id="debugInspector" class="debug-inspector"></div>
+      <button class="action-pill-btn danger" onclick="debugClearAll()">Очистити тестові дані (Чистий старт)</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'archmage_habit_tracker_v1';
+
+    const RANKS = [
+      { name: 'Новачок', min: 0, max: 6, icon: '🌱' },
+      { name: 'Послушник', min: 7, max: 20, icon: '🕯️' },
+      { name: 'Адепт', min: 21, max: 44, icon: '📜' },
+      { name: 'Чародій', min: 45, max: 79, icon: '✨' },
+      { name: 'Заклинач', min: 80, max: 129, icon: '🔮' },
+      { name: 'Магістр', min: 130, max: 199, icon: '⚡' },
+      { name: 'Верховний маг', min: 200, max: 299, icon: '👑' },
+      { name: 'Архімаг', min: 300, max: Infinity, icon: '🌌' }
+    ];
+
+    const MONTHS_UK = [
+      'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+      'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'
+    ];
+
+    let state = {
+      habitName: 'Щоденна практика',
+      xp: 0,
+      startDate: null,
+      lastCompletedDate: null,
+      completedDates: []
+    };
+
+    let uiState = {
+      activeTab: 'month',
+      viewYear: new Date().getFullYear(),
+      viewMonth: new Date().getMonth(),
+      cycleIndex: 0,
+      calendarYear: new Date().getFullYear(),
+      lastPenaltyInfo: null
+    };
+
+    // Local Date Helpers (Strictly device local time)
+    function toLocalDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+
+    function addDaysToStr(dateStr, days) {
+      const dt = parseLocalDate(dateStr);
+      dt.setDate(dt.getDate() + days);
+      return toLocalDateStr(dt);
+    }
+
+    function diffCalendarDays(fromStr, toStr) {
+      const d1 = parseLocalDate(fromStr);
+      const d2 = parseLocalDate(toStr);
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    function getTodayStr() {
+      return toLocalDateStr(new Date());
+    }
+
+    function formatDisplayDate(dateStr) {
+      const dt = parseLocalDate(dateStr);
+      return `${dt.getDate()} ${MONTHS_UK[dt.getMonth()].toLowerCase()} ${dt.getFullYear()}`;
+    }
+
+    // Load & Save
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.error('Load error', e);
+      }
+      checkMissedDays();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Automatic Missed Days Check (50% floor penalty)
+    function checkMissedDays() {
+      if (!state.lastCompletedDate) return;
+      const todayStr = getTodayStr();
+      const gap = diffCalendarDays(state.lastCompletedDate, todayStr);
+
+      if (gap >= 2) {
+        const oldXp = state.xp;
+        const newXp = Math.floor(oldXp * 0.5);
+        state.xp = newXp;
+        // Shift lastCompletedDate to yesterday so penalty applies once per break
+        state.lastCompletedDate = addDaysToStr(todayStr, -1);
+        saveState();
+        uiState.lastPenaltyInfo = `Зафіксовано пропуск! Досвід скорочено на 50%: з ${oldXp} до ${newXp} XP.`;
+      }
+    }
+
+    function getCurrentRankInfo(xp) {
+      let idx = 0;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].min) idx = i;
+      }
+      const current = RANKS[idx];
+      const next = RANKS[idx + 1] || null;
+      return { current, next, index: idx };
+    }
+
+    // Archmage Target Date Calculation
+    function getArchmageTargetDateStr() {
+      const todayStr = getTodayStr();
+      if (state.xp >= 300) {
+        // Find exact date when 300 XP was reached if available, else today
+        return state.lastCompletedDate || todayStr;
+      }
+      const remaining = 300 - state.xp;
+      const isDoneToday = state.completedDates.includes(todayStr);
+      const offset = isDoneToday ? remaining : remaining - 1;
+      return addDaysToStr(todayStr, Math.max(0, offset));
+    }
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // Main Render
+    function renderAll() {
+      const todayStr = getTodayStr();
+      const isDoneToday = state.completedDates.includes(todayStr);
+
+      // Header
+      document.getElementById('habitTitleText').textContent = state.habitName;
+
+      // Penalty Notice
+      const penaltyEl = document.getElementById('penaltyNotice');
+      if (uiState.lastPenaltyInfo) {
+        penaltyEl.textContent = uiState.lastPenaltyInfo;
+        penaltyEl.style.display = 'block';
+      } else {
+        penaltyEl.style.display = 'none';
+      }
+
+      // Rank Widget
+      const { current, next } = getCurrentRankInfo(state.xp);
+      document.getElementById('currentRankIcon').textContent = current.icon;
+      document.getElementById('currentRankName').textContent = current.name;
+      document.getElementById('currentXpPill').textContent = `${state.xp} XP`;
+
+      if (next) {
+        const span = next.min - current.min;
+        const progressInRank = state.xp - current.min;
+        const pct = Math.min(100, Math.max(0, Math.round((progressInRank / span) * 100)));
+        document.getElementById('nextRankProgressFill').style.width = `${pct}%`;
+        document.getElementById('nextRankHint').textContent = `${state.xp} / ${next.min} днів до ${next.name}`;
+      } else {
+        document.getElementById('nextRankProgressFill').style.width = '100%';
+        document.getElementById('nextRankHint').textContent = 'Максимальне звання досягнуто!';
+      }
+
+      // Today Card
+      document.getElementById('todayDateBadge').textContent = formatDisplayDate(todayStr);
+      const actionBtn = document.getElementById('mainActionBtn');
+      const statusHint = document.getElementById('actionStatusHint');
+
+      if (isDoneToday) {
+        actionBtn.className = 'main-action-btn done';
+        actionBtn.textContent = '✓ Виконано сьогодні';
+        actionBtn.disabled = true;
+        statusHint.textContent = 'Кнопка розблокується після локальної опівночі';
+      } else {
+        actionBtn.className = 'main-action-btn ready';
+        actionBtn.textContent = 'Виконати сьогодні';
+        actionBtn.disabled = false;
+        statusHint.textContent = 'Натисни, щоб зарахувати сьогоднішній день (+1 XP)';
+      }
+
+      // Tabs
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === uiState.activeTab);
+      });
+
+      renderGrid();
+      updateDebugInspector();
+    }
+
+    function renderGrid() {
+      const gridTitle = document.getElementById('gridTitle');
+      const gridBody = document.getElementById('gridBody');
+      const completedSet = new Set(state.completedDates);
+      const todayStr = getTodayStr();
+
+      if (uiState.activeTab === 'month') {
+        const y = uiState.viewYear;
+        const m = uiState.viewMonth;
+        gridTitle.textContent = `${MONTHS_UK[m]} ${y}`;
+
+        const firstDay = new Date(y, m, 1);
+        let startWeekday = firstDay.getDay(); // 0=Sun..6=Sat
+        startWeekday = startWeekday === 0 ? 6 : startWeekday - 1; // Mon=0..Sun=6
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+        let html = `
+          <div class="weekdays-row">
+            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Нд</div>
+          </div>
+          <div class="month-cells" style="margin-top:8px;">
+        `;
+
+        for (let i = 0; i < startWeekday; i++) {
+          html += `<div class="day-cell empty"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isComp = completedSet.has(dStr);
+          const isToday = dStr === todayStr;
+          html += `<div class="day-cell ${isComp ? 'completed' : ''} ${isToday ? 'today-ring' : ''}">${d}</div>`;
+        }
+        html += `</div>`;
+        gridBody.innerHTML = html;
+
+      } else if (uiState.activeTab === 'path365') {
+        const baseStart = state.startDate || todayStr;
+        const cycleStartStr = addDaysToStr(baseStart, uiState.cycleIndex * 365);
+        const cycleEndStr = addDaysToStr(cycleStartStr, 364);
+        gridTitle.textContent = `Цикл ${uiState.cycleIndex + 1} (365 дн.)`;
+
+        const archmageStr = getArchmageTargetDateStr();
+
+        let html = `<div class="micro-grid">`;
+        for (let i = 0; i < 365; i++) {
+          const dStr = addDaysToStr(cycleStartStr, i);
+          const isComp = completedSet.has(dStr);
+          const isToday = dStr === todayStr;
+          const isArch = dStr === archmageStr;
+          html += `<div class="micro-cell ${isComp ? 'completed' : ''} ${isToday ? 'today-mark' : ''} ${isArch ? 'archmage-target' : ''}" title="${dStr}"></div>`;
+        }
+        html += `</div>`;
+        html += `
+          <div class="grid-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span>Виконано</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--gold-soft); border:1px solid var(--gold);"></span>Ціль Архімага (${formatDisplayDate(archmageStr)})</div>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted);">
+            Період циклу: ${formatDisplayDate(cycleStartStr)} — ${formatDisplayDate(cycleEndStr)}
+          </div>
+        `;
+        gridBody.innerHTML = html;
+
+      } else if (uiState.activeTab === 'year') {
+        const y = uiState.calendarYear;
+        gridTitle.textContent = `Календарний ${y} рік`;
+
+        const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+        const totalDays = isLeap ? 366 : 365;
+        const jan1Str = `${y}-01-01`;
+
+        let html = `<div class="micro-grid">`;
+        for (let i = 0; i < totalDays; i++) {
+          const dStr = addDaysToStr(jan1Str, i);
+          const isComp = completedSet.has(dStr);
+          const isToday = dStr === todayStr;
+          html += `<div class="micro-cell ${isComp ? 'completed' : ''} ${isToday ? 'today-mark' : ''}" title="${dStr}"></div>`;
+        }
+        html += `</div>`;
+        html += `
+          <div class="grid-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span>Виконано (${totalDays} дн. у році)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--bg-card-elevated); border:1px solid #fff;"></span>Сьогодні</div>
+          </div>
+        `;
+        gridBody.innerHTML = html;
+      }
+    }
+
+    // Ranks Sheet Rendering
+    function renderRanksModal() {
+      const container = document.getElementById('ranksListContainer');
+      const { index: currentIdx } = getCurrentRankInfo(state.xp);
+
+      container.innerHTML = RANKS.map((rank, i) => {
+        const isCurrent = i === currentIdx;
+        const isReached = state.xp >= rank.min;
+        const nextRank = RANKS[i + 1];
+
+        let pct = 0;
+        let statusText = '';
+
+        if (i < currentIdx) {
+          pct = 100;
+          statusText = 'Досягнуто ✓';
+        } else if (isCurrent) {
+          if (nextRank) {
+            const span = nextRank.min - rank.min;
+            pct = Math.min(100, Math.round(((state.xp - rank.min) / span) * 100));
+            statusText = `Активний • ${state.xp} / ${nextRank.min} XP`;
+          } else {
+            pct = 100;
+            statusText = `Вищий титул • ${state.xp} XP`;
+          }
+        } else {
+          pct = Math.min(100, Math.round((state.xp / rank.min) * 100));
+          const left = rank.min - state.xp;
+          statusText = `Залишилось ${left} дн. (${pct}%)`;
+        }
+
+        const rangeLabel = rank.max === Infinity ? `${rank.min}+ дн.` : `${rank.min}–${rank.max} дн.`;
+
+        return `
+          <div class="rank-item-card ${isCurrent ? 'current-rank' : ''}">
+            <div class="rank-item-top">
+              <div class="rank-item-title"><span>${rank.icon}</span><span>${rank.name}</span></div>
+              <span class="rank-item-range">${rangeLabel}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+            <div class="rank-item-sub">
+              <span>${statusText}</span>
+              <span>${pct}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Complete Today Action
+    document.getElementById('mainActionBtn').addEventListener('click', () => {
+      const todayStr = getTodayStr();
+      if (state.completedDates.includes(todayStr)) return;
+
+      if (!state.startDate) {
+        state.startDate = todayStr;
+      }
+      state.completedDates.push(todayStr);
+      state.lastCompletedDate = todayStr;
+      state.xp += 1;
+      uiState.lastPenaltyInfo = null;
+
+      saveState();
+      renderAll();
+      showToast('+1 XP! День зараховано');
+    });
+
+    // Tab Switching
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.activeTab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    // Grid Navigation Arrows
+    document.getElementById('gridPrevBtn').addEventListener('click', () => {
+      if (uiState.activeTab === 'month') {
+        uiState.viewMonth--;
+        if (uiState.viewMonth < 0) {
+          uiState.viewMonth = 11;
+          uiState.viewYear--;
+        }
+      } else if (uiState.activeTab === 'path365') {
+        if (uiState.cycleIndex > 0) uiState.cycleIndex--;
+      } else if (uiState.activeTab === 'year') {
+        uiState.calendarYear--;
+      }
+      renderGrid();
+    });
+
+    document.getElementById('gridNextBtn').addEventListener('click', () => {
+      if (uiState.activeTab === 'month') {
+        uiState.viewMonth++;
+        if (uiState.viewMonth > 11) {
+          uiState.viewMonth = 0;
+          uiState.viewYear++;
+        }
+      } else if (uiState.activeTab === 'path365') {
+        uiState.cycleIndex++;
+      } else if (uiState.activeTab === 'year') {
+        uiState.calendarYear++;
+      }
+      renderGrid();
+    });
+
+    // Modal Open/Close Handlers
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal(backdrop.id);
+      });
+    });
+
+    // Open Ranks Sheet
+    document.getElementById('rankWidget').addEventListener('click', () => {
+      renderRanksModal();
+      openModal('ranksModal');
+    });
+
+    // Edit Habit Name
+    document.getElementById('habitTitleBtn').addEventListener('click', () => {
+      document.getElementById('habitNameInput').value = state.habitName;
+      openModal('editNameModal');
+    });
+
+    document.getElementById('saveHabitNameBtn').addEventListener('click', () => {
+      const val = document.getElementById('habitNameInput').value.trim();
+      if (val) {
+        state.habitName = val;
+        saveState();
+        renderAll();
+        showToast('Назву оновлено');
+      }
+      closeModal('editNameModal');
+    });
+
+    // Backup & Restore
+    document.getElementById('openBackupBtn').addEventListener('click', () => {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      document.getElementById('exportCodeArea').value = encoded;
+      document.getElementById('importCodeArea').value = '';
+      openModal('backupModal');
+    });
+
+    document.getElementById('copyExportBtn').addEventListener('click', async () => {
+      const text = document.getElementById('exportCodeArea').value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Код скопійовано в буфер');
+      } catch {
+        document.getElementById('exportCodeArea').select();
+        document.execCommand('copy');
+        showToast('Код скопійовано');
+      }
+    });
+
+    document.getElementById('applyImportBtn').addEventListener('click', () => {
+      const raw = document.getElementById('importCodeArea').value.trim();
+      if (!raw) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (typeof decoded.xp === 'number' && Array.isArray(decoded.completedDates)) {
+          state = {
+            habitName: decoded.habitName || 'Щоденна практика',
+            xp: decoded.xp,
+            startDate: decoded.startDate || null,
+            lastCompletedDate: decoded.lastCompletedDate || null,
+            completedDates: decoded.completedDates
+          };
+          uiState.lastPenaltyInfo = null;
+          saveState();
+          renderAll();
+          closeModal('backupModal');
+          showToast('Прогрес успішно відновлено!');
+        } else {
+          showToast('Невірний формат коду');
+        }
+      } catch {
+        showToast('Помилка читання коду');
+      }
+    });
+
+    // Double-Confirm Reset Logic
+    let resetTimer = null;
+    document.getElementById('openResetBtn').addEventListener('click', () => {
+      clearInterval(resetTimer);
+      document.getElementById('resetModalTitle').textContent = 'Скинути прогрес?';
+      document.getElementById('resetModalDesc').textContent = 'Ви впевнені, що хочете повністю обнулити досвід, звання та всю історію виконаних днів?';
+      document.getElementById('resetStep1Btns').style.display = 'flex';
+      document.getElementById('resetStep2Btns').style.display = 'none';
+      openModal('resetModal');
+    });
+
+    document.getElementById('resetStep1NextBtn').addEventListener('click', () => {
+      document.getElementById('resetModalTitle').textContent = 'Остаточне підтвердження';
+      document.getElementById('resetModalDesc').textContent = 'Цю дію неможливо скасувати. Усі дні та досягнення будуть видалені назавжди.';
+      document.getElementById('resetStep1Btns').style.display = 'none';
+      document.getElementById('resetStep2Btns').style.display = 'flex';
+
+      const confirmBtn = document.getElementById('resetFinalConfirmBtn');
+      confirmBtn.disabled = true;
+      let sec = 2;
+      confirmBtn.textContent = `Зачекайте (${sec} с)...`;
+
+      resetTimer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          confirmBtn.textContent = `Зачекайте (${sec} с)...`;
+        } else {
+          clearInterval(resetTimer);
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Так, видалити все';
+        }
+      }, 1000);
+    });
+
+    document.getElementById('resetFinalConfirmBtn').addEventListener('click', () => {
+      state = {
+        habitName: state.habitName,
+        xp: 0,
+        startDate: null,
+        lastCompletedDate: null,
+        completedDates: []
+      };
+      uiState.lastPenaltyInfo = null;
+      uiState.cycleIndex = 0;
+      saveState();
+      renderAll();
+      closeModal('resetModal');
+      showToast('Прогрес повністю скинуто');
+    });
+
+    // Debug Panel Functions
+    document.getElementById('openDebugBtn').addEventListener('click', () => {
+      updateDebugInspector();
+      openModal('debugModal');
+    });
+
+    function updateDebugInspector() {
+      const insp = document.getElementById('debugInspector');
+      if (!insp) return;
+      insp.innerHTML = `
+        <strong>Інспектор стану:</strong><br/>
+        • Досвід (XP): ${state.xp}<br/>
+        • StartDate: ${state.startDate || 'не задано'}<br/>
+        • LastCompleted: ${state.lastCompletedDate || 'немає'}<br/>
+        • Ціль Архімага: ${getArchmageTargetDateStr()}<br/>
+        • Системний час: ${new Date().toLocaleString('uk-UA')}
+      `;
+    }
+
+    window.debugAddDays = function(count) {
+      const todayStr = getTodayStr();
+      if (!state.startDate) {
+        state.startDate = addDaysToStr(todayStr, -(count - 1));
+      } else {
+        state.startDate = addDaysToStr(state.startDate, -count);
+      }
+
+      // Shift existing dates back so we can append contiguous days up to today
+      const shifted = state.completedDates.map(d => addDaysToStr(d, -count));
+      for (let i = count - 1; i >= 0; i--) {
+        const dStr = addDaysToStr(todayStr, -i);
+        if (!shifted.includes(dStr)) shifted.push(dStr);
+      }
+      shifted.sort();
+      state.completedDates = shifted;
+      state.lastCompletedDate = todayStr;
+      state.xp += count;
+      uiState.lastPenaltyInfo = null;
+
+      saveState();
+      renderAll();
+      showToast(`Симульовано +${count} дн.`);
+    };
+
+    window.debugSimulateMiss = function() {
+      if (state.xp === 0 && !state.lastCompletedDate) {
+        showToast('Спочатку додайте хоча б 1 день');
+        return;
+      }
+      const todayStr = getTodayStr();
+      // Remove today if present and set lastCompletedDate to 2 days ago
+      state.completedDates = state.completedDates.filter(d => d !== todayStr && d !== addDaysToStr(todayStr, -1));
+      state.lastCompletedDate = addDaysToStr(todayStr, -2);
+      checkMissedDays();
+      saveState();
+      renderAll();
+      showToast('Симульовано пропуск (-50% XP)');
+    };
+
+    window.debugUnlockToday = function() {
+      const todayStr = getTodayStr();
+      state.completedDates = state.completedDates.filter(d => d !== todayStr);
+      state.lastCompletedDate = addDaysToStr(todayStr, -1);
+      saveState();
+      renderAll();
+      showToast('Кнопку сьогодні розблоковано');
+    };
+
+    window.debugClearAll = function() {
+      state = {
+        habitName: state.habitName,
+        xp: 0,
+        startDate: null,
+        lastCompletedDate: null,
+        completedDates: []
+      };
+      uiState.lastPenaltyInfo = null;
+      uiState.cycleIndex = 0;
+      saveState();
+      renderAll();
+      showToast('Тестові дані очищено');
+    };
+
+    // Re-check midnight/missed days when returning from background
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        checkMissedDays();
+        renderAll();
+      }
+    });
+
+    // Init
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
