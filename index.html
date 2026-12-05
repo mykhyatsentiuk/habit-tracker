@@ -62,7 +62,6 @@
       gap: 16px;
     }
 
-    /* Header */
     .top-bar {
       display: flex;
       align-items: center;
@@ -133,7 +132,6 @@
       background: var(--bg-card-elevated);
     }
 
-    /* Compact Rank Widget */
     .rank-widget {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -226,7 +224,6 @@
       color: var(--text-secondary);
     }
 
-    /* Main Action Card */
     .today-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -286,7 +283,6 @@
       color: var(--text-secondary);
     }
 
-    /* Penalty Banner */
     .penalty-notice {
       background: var(--danger-soft);
       border: 1px solid rgba(248, 113, 113, 0.25);
@@ -298,7 +294,6 @@
       display: none;
     }
 
-    /* Segmented Tabs for Grids */
     .segmented-control {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -326,7 +321,6 @@
       color: var(--text-primary);
     }
 
-    /* Grids Container */
     .grid-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -374,7 +368,6 @@
       transform: scale(0.92);
     }
 
-    /* Month Grid */
     .weekdays-row {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -422,7 +415,6 @@
       box-shadow: 0 0 12px var(--accent-glow);
     }
 
-    /* 365 & Year Heatmaps */
     .micro-grid {
       display: grid;
       grid-template-columns: repeat(19, 1fr);
@@ -474,7 +466,6 @@
       border-radius: 3px;
     }
 
-    /* Bottom Reset Button */
     .reset-zone {
       margin-top: 6px;
       margin-bottom: 8px;
@@ -498,7 +489,6 @@
       transform: scale(0.96);
     }
 
-    /* Modals & Bottom Sheets */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -571,7 +561,6 @@
       justify-content: center;
     }
 
-    /* Ranks List inside Sheet */
     .ranks-list {
       display: flex;
       flex-direction: column;
@@ -620,7 +609,6 @@
       justify-content: space-between;
     }
 
-    /* Form Controls */
     .text-input, .textarea-input {
       width: 100%;
       background: var(--bg-input);
@@ -706,7 +694,6 @@
       word-break: break-all;
     }
 
-    /* Toast completely hides above notch/Dynamic Island */
     .toast {
       position: fixed;
       top: max(16px, env(safe-area-inset-top));
@@ -737,7 +724,6 @@
   <div id="toast" class="toast"></div>
 
   <div class="app-container">
-    <!-- Top Header -->
     <div class="top-bar">
       <button id="habitTitleBtn" class="habit-title-btn" title="Змінити назву">
         <span id="habitTitleText" class="habit-title-text">Щоденна практика</span>
@@ -749,10 +735,8 @@
       </div>
     </div>
 
-    <!-- Penalty Alert -->
     <div id="penaltyNotice" class="penalty-notice"></div>
 
-    <!-- Compact Current Rank Widget -->
     <div id="rankWidget" class="rank-widget">
       <div class="rank-widget-top">
         <div class="rank-badge">
@@ -773,21 +757,18 @@
       </div>
     </div>
 
-    <!-- Today Action Card -->
     <div class="today-card">
       <div id="todayDateBadge" class="today-date-label">Сьогодні</div>
       <button id="mainActionBtn" class="main-action-btn ready">Виконати сьогодні</button>
       <div id="actionStatusHint" class="status-hint">Натисни, щоб зарахувати сьогоднішній день (+1 XP)</div>
     </div>
 
-    <!-- Segmented Tabs -->
     <div class="segmented-control">
       <button class="seg-btn active" data-tab="month">Місяць</button>
       <button class="seg-btn" data-tab="path365">Шлях 365</button>
       <button class="seg-btn" data-tab="year">Рік</button>
     </div>
 
-    <!-- Dynamic Grid Container -->
     <div class="grid-card">
       <div class="grid-header">
         <span id="gridTitle" class="grid-title">Грудень 2026</span>
@@ -799,13 +780,11 @@
       <div id="gridBody"></div>
     </div>
 
-    <!-- Reset Progress Trigger -->
     <div class="reset-zone">
       <button id="openResetBtn" class="reset-trigger-btn">Скинути прогрес</button>
     </div>
   </div>
 
-  <!-- Modal: Ranks Path -->
   <div id="ranksModal" class="modal-backdrop">
     <div class="sheet-card">
       <div class="sheet-header">
@@ -816,7 +795,6 @@
     </div>
   </div>
 
-  <!-- Modal: Edit Habit Name -->
   <div id="editNameModal" class="modal-backdrop center-modal">
     <div class="sheet-card">
       <div class="sheet-header">
@@ -831,7 +809,6 @@
     </div>
   </div>
 
-  <!-- Modal: Backup & Transfer -->
   <div id="backupModal" class="modal-backdrop">
     <div class="sheet-card">
       <div class="sheet-header">
@@ -839,7 +816,6 @@
         <button class="close-btn" data-close="backupModal">✕</button>
       </div>
 
-      <!-- Google Sheets Auto-Backup Config -->
       <div class="cloud-box">
         <div style="font-size:14px; font-weight:700;">☁️ Автобекап у Google Таблицю (раз на 7 днів)</div>
         <div id="cloudStatusText" class="cloud-status">Статус: не підключено</div>
@@ -862,7 +838,6 @@
     </div>
   </div>
 
-  <!-- Modal: Double-Confirm Reset -->
   <div id="resetModal" class="modal-backdrop center-modal">
     <div class="sheet-card">
       <div class="sheet-header">
@@ -883,7 +858,6 @@
     </div>
   </div>
 
-  <!-- Modal: Debug Panel -->
   <div id="debugModal" class="modal-backdrop">
     <div class="sheet-card">
       <div class="sheet-header">
@@ -1006,7 +980,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Cloud Backup to Google Sheets (Weekly or Manual)
     async function syncBackupToCloud(manual = false) {
       if (!state.webhookUrl) {
         if (manual) showToast('Спочатку вставте URL скрипту');
@@ -1318,8 +1291,6 @@
       saveState();
       renderAll();
       showToast('+1 XP! День зараховано');
-
-      // Check if weekly cloud backup is due
       syncBackupToCloud(false);
     });
 
@@ -1399,7 +1370,6 @@
       closeModal('editNameModal');
     });
 
-    // Backup & Cloud Sync UI
     document.getElementById('openBackupBtn').addEventListener('click', () => {
       document.getElementById('exportCodeArea').value = generateBackupCode();
       document.getElementById('importCodeArea').value = '';
@@ -1461,7 +1431,6 @@
       }
     });
 
-    // Double-Confirm Reset
     let resetTimer = null;
     document.getElementById('openResetBtn').addEventListener('click', () => {
       clearInterval(resetTimer);
@@ -1536,4 +1505,73 @@
       }
 
       const shifted = state.completedDates.map(d => addDaysToStr(d, -count));
-      for (
+      for (let i = count - 1; i >= 0; i--) {
+        const dStr = addDaysToStr(todayStr, -i);
+        if (!shifted.includes(dStr)) shifted.push(dStr);
+      }
+      shifted.sort();
+      state.completedDates = shifted;
+      state.lastCompletedDate = todayStr;
+      state.xp += count;
+      uiState.lastPenaltyInfo = null;
+
+      saveState();
+      renderAll();
+      showToast(`Симульовано +${count} дн.`);
+    };
+
+    window.debugSimulateMiss = function() {
+      if (state.xp === 0 && !state.lastCompletedDate) {
+        showToast('Спочатку додайте хоча б 1 день');
+        return;
+      }
+      const todayStr = getTodayStr();
+      state.completedDates = state.completedDates.filter(d => d !== todayStr && d !== addDaysToStr(todayStr, -1));
+      state.lastCompletedDate = addDaysToStr(todayStr, -2);
+      checkMissedDays();
+      saveState();
+      renderAll();
+      showToast('Симульовано пропуск (-50% XP)');
+    };
+
+    window.debugUnlockToday = function() {
+      const todayStr = getTodayStr();
+      state.completedDates = state.completedDates.filter(d => d !== todayStr);
+      state.lastCompletedDate = addDaysToStr(todayStr, -1);
+      saveState();
+      renderAll();
+      showToast('Кнопку сьогодні розблоковано');
+    };
+
+    window.debugClearAll = function() {
+      state.xp = 0;
+      state.startDate = null;
+      state.lastCompletedDate = null;
+      state.completedDates = [];
+      uiState.lastPenaltyInfo = null;
+      uiState.cycleIndex = 0;
+      saveState();
+      renderAll();
+      showToast('Тестові дані очищено');
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        checkMissedDays();
+        renderAll();
+        syncBackupToCloud(false);
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    loadState();
+    renderAll();
+    syncBackupToCloud(false);
+  </script>
+</body>
+</html>
