@@ -523,7 +523,7 @@
     .sheet-card {
       width: 100%;
       max-width: 440px;
-      max-height: 82vh;
+      max-height: 84vh;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 28px;
@@ -635,7 +635,7 @@
     }
 
     .textarea-input {
-      min-height: 76px;
+      min-height: 68px;
       font-size: 12px;
       font-family: ui-monospace, SFMono-Regular, monospace;
       resize: none;
@@ -678,6 +678,21 @@
     .action-pill-btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+
+    .cloud-box {
+      background: var(--bg-card-elevated);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cloud-status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
     }
 
     .debug-inspector {
@@ -820,18 +835,28 @@
   <div id="backupModal" class="modal-backdrop">
     <div class="sheet-card">
       <div class="sheet-header">
-        <span class="sheet-title">Резервна копія та перенесення</span>
+        <span class="sheet-title">Резервна копія та хмара</span>
         <button class="close-btn" data-close="backupModal">✕</button>
       </div>
-      <p style="margin:0; font-size:13px; color:var(--text-secondary); line-height:1.4;">
-        Скопіюй код нижче, щоб зберегти прогрес або перенести його на інший iPhone.
-      </p>
+
+      <!-- Google Sheets Auto-Backup Config -->
+      <div class="cloud-box">
+        <div style="font-size:14px; font-weight:700;">☁️ Автобекап у Google Таблицю (раз на 7 днів)</div>
+        <div id="cloudStatusText" class="cloud-status">Статус: не підключено</div>
+        <input id="webhookUrlInput" type="url" class="text-input" style="font-size:13px;" placeholder="Встав посилання Google Apps Script..." />
+        <div class="btn-row">
+          <button id="saveWebhookBtn" class="action-pill-btn">Зберегти URL</button>
+          <button id="syncCloudNowBtn" class="action-pill-btn primary">Зберегти зараз</button>
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border-subtle); margin:2px 0;" />
+
+      <div style="font-size:13px; color:var(--text-secondary);">Ручний експорт коду:</div>
       <textarea id="exportCodeArea" class="textarea-input" readonly></textarea>
-      <button id="copyExportBtn" class="action-pill-btn primary">Скопіювати код прогресу</button>
-      <hr style="border:none; border-top:1px solid var(--border-subtle); margin:4px 0;" />
-      <p style="margin:0; font-size:13px; color:var(--text-secondary);">
-        Відновити прогрес із коду:
-      </p>
+      <button id="copyExportBtn" class="action-pill-btn">Скопіювати код прогресу</button>
+
+      <div style="font-size:13px; color:var(--text-secondary);">Відновити прогрес із коду:</div>
       <textarea id="importCodeArea" class="textarea-input" placeholder="Встав сюди збережений код..."></textarea>
       <button id="applyImportBtn" class="action-pill-btn">Імпортувати та відновити</button>
     </div>
@@ -906,7 +931,9 @@
       xp: 0,
       startDate: null,
       lastCompletedDate: null,
-      completedDates: []
+      completedDates: [],
+      webhookUrl: '',
+      lastCloudBackupDate: null
     };
 
     let uiState = {
@@ -951,6 +978,17 @@
       return `${dt.getDate()} ${MONTHS_UK[dt.getMonth()].toLowerCase()} ${dt.getFullYear()}`;
     }
 
+    function generateBackupCode() {
+      const payload = {
+        habitName: state.habitName,
+        xp: state.xp,
+        startDate: state.startDate,
+        lastCompletedDate: state.lastCompletedDate,
+        completedDates: state.completedDates
+      };
+      return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -966,6 +1004,65 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Cloud Backup to Google Sheets (Weekly or Manual)
+    async function syncBackupToCloud(manual = false) {
+      if (!state.webhookUrl) {
+        if (manual) showToast('Спочатку вставте URL скрипту');
+        return;
+      }
+
+      const todayStr = getTodayStr();
+      if (!manual && state.lastCloudBackupDate) {
+        const daysSinceLastBackup = diffCalendarDays(state.lastCloudBackupDate, todayStr);
+        if (daysSinceLastBackup < 7) return;
+      }
+
+      if (!navigator.onLine) {
+        if (manual) showToast('Немає підключення до інтернету');
+        return;
+      }
+
+      const { current } = getCurrentRankInfo(state.xp);
+      const bodyPayload = JSON.stringify({
+        habitName: state.habitName,
+        xp: state.xp,
+        rank: current.name,
+        backupCode: generateBackupCode()
+      });
+
+      try {
+        if (manual) showToast('Відправка в Google Таблицю...');
+        await fetch(state.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyPayload
+        });
+
+        state.lastCloudBackupDate = todayStr;
+        saveState();
+        updateCloudStatusUI();
+        if (manual) showToast('Бекап збережено в Google Таблицю!');
+      } catch (err) {
+        if (manual) showToast('Помилка зʼєднання з таблицею');
+      }
+    }
+
+    function updateCloudStatusUI() {
+      const statusEl = document.getElementById('cloudStatusText');
+      if (!statusEl) return;
+      if (!state.webhookUrl) {
+        statusEl.textContent = 'Статус: не підключено (встав URL нижче)';
+        statusEl.style.color = 'var(--text-secondary)';
+      } else {
+        const lastInfo = state.lastCloudBackupDate
+          ? `Останній бекап: ${formatDisplayDate(state.lastCloudBackupDate)}`
+          : 'Готово до першої відправки';
+        statusEl.textContent = `✓ Підключено • ${lastInfo}`;
+        statusEl.style.color = 'var(--accent)';
+      }
     }
 
     function checkMissedDays() {
@@ -1221,6 +1318,9 @@
       saveState();
       renderAll();
       showToast('+1 XP! День зараховано');
+
+      // Check if weekly cloud backup is due
+      syncBackupToCloud(false);
     });
 
     document.querySelectorAll('.seg-btn').forEach(btn => {
@@ -1299,11 +1399,30 @@
       closeModal('editNameModal');
     });
 
+    // Backup & Cloud Sync UI
     document.getElementById('openBackupBtn').addEventListener('click', () => {
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-      document.getElementById('exportCodeArea').value = encoded;
+      document.getElementById('exportCodeArea').value = generateBackupCode();
       document.getElementById('importCodeArea').value = '';
+      document.getElementById('webhookUrlInput').value = state.webhookUrl || '';
+      updateCloudStatusUI();
       openModal('backupModal');
+    });
+
+    document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+      const url = document.getElementById('webhookUrlInput').value.trim();
+      state.webhookUrl = url;
+      saveState();
+      updateCloudStatusUI();
+      showToast(url ? 'Посилання збережено' : 'Автобекап вимкнено');
+    });
+
+    document.getElementById('syncCloudNowBtn').addEventListener('click', () => {
+      const url = document.getElementById('webhookUrlInput').value.trim();
+      if (url) {
+        state.webhookUrl = url;
+        saveState();
+      }
+      syncBackupToCloud(true);
     });
 
     document.getElementById('copyExportBtn').addEventListener('click', async () => {
@@ -1324,13 +1443,11 @@
       try {
         const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
         if (typeof decoded.xp === 'number' && Array.isArray(decoded.completedDates)) {
-          state = {
-            habitName: decoded.habitName || 'Щоденна практика',
-            xp: decoded.xp,
-            startDate: decoded.startDate || null,
-            lastCompletedDate: decoded.lastCompletedDate || null,
-            completedDates: decoded.completedDates
-          };
+          state.habitName = decoded.habitName || 'Щоденна практика';
+          state.xp = decoded.xp;
+          state.startDate = decoded.startDate || null;
+          state.lastCompletedDate = decoded.lastCompletedDate || null;
+          state.completedDates = decoded.completedDates;
           uiState.lastPenaltyInfo = null;
           saveState();
           renderAll();
@@ -1344,6 +1461,7 @@
       }
     });
 
+    // Double-Confirm Reset
     let resetTimer = null;
     document.getElementById('openResetBtn').addEventListener('click', () => {
       clearInterval(resetTimer);
@@ -1378,13 +1496,10 @@
     });
 
     document.getElementById('resetFinalConfirmBtn').addEventListener('click', () => {
-      state = {
-        habitName: state.habitName,
-        xp: 0,
-        startDate: null,
-        lastCompletedDate: null,
-        completedDates: []
-      };
+      state.xp = 0;
+      state.startDate = null;
+      state.lastCompletedDate = null;
+      state.completedDates = [];
       uiState.lastPenaltyInfo = null;
       uiState.cycleIndex = 0;
       saveState();
@@ -1407,6 +1522,7 @@
         • StartDate: ${state.startDate || 'не задано'}<br/>
         • LastCompleted: ${state.lastCompletedDate || 'немає'}<br/>
         • Ціль Архімага: ${getArchmageTargetDateStr()}<br/>
+        • Останній хмарний бекап: ${state.lastCloudBackupDate || 'ще не було'}<br/>
         • Системний час: ${new Date().toLocaleString('uk-UA')}
       `;
     }
@@ -1420,75 +1536,4 @@
       }
 
       const shifted = state.completedDates.map(d => addDaysToStr(d, -count));
-      for (let i = count - 1; i >= 0; i--) {
-        const dStr = addDaysToStr(todayStr, -i);
-        if (!shifted.includes(dStr)) shifted.push(dStr);
-      }
-      shifted.sort();
-      state.completedDates = shifted;
-      state.lastCompletedDate = todayStr;
-      state.xp += count;
-      uiState.lastPenaltyInfo = null;
-
-      saveState();
-      renderAll();
-      showToast(`Симульовано +${count} дн.`);
-    };
-
-    window.debugSimulateMiss = function() {
-      if (state.xp === 0 && !state.lastCompletedDate) {
-        showToast('Спочатку додайте хоча б 1 день');
-        return;
-      }
-      const todayStr = getTodayStr();
-      state.completedDates = state.completedDates.filter(d => d !== todayStr && d !== addDaysToStr(todayStr, -1));
-      state.lastCompletedDate = addDaysToStr(todayStr, -2);
-      checkMissedDays();
-      saveState();
-      renderAll();
-      showToast('Симульовано пропуск (-50% XP)');
-    };
-
-    window.debugUnlockToday = function() {
-      const todayStr = getTodayStr();
-      state.completedDates = state.completedDates.filter(d => d !== todayStr);
-      state.lastCompletedDate = addDaysToStr(todayStr, -1);
-      saveState();
-      renderAll();
-      showToast('Кнопку сьогодні розблоковано');
-    };
-
-    window.debugClearAll = function() {
-      state = {
-        habitName: state.habitName,
-        xp: 0,
-        startDate: null,
-        lastCompletedDate: null,
-        completedDates: []
-      };
-      uiState.lastPenaltyInfo = null;
-      uiState.cycleIndex = 0;
-      saveState();
-      renderAll();
-      showToast('Тестові дані очищено');
-    };
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        checkMissedDays();
-        renderAll();
-      }
-    });
-
-    // Register Service Worker for offline mode
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
-    loadState();
-    renderAll();
-  </script>
-</body>
-</html>
+      for (
